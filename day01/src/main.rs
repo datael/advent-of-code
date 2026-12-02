@@ -66,7 +66,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_input_part1() {
+    fn test_part1() {
         let input = r#"57
 57
 55
@@ -93,7 +93,7 @@ mod tests {
     }
 
     #[test]
-    fn test_input_part2() {
+    fn test_part2() {
         let input = r#"57
 57
 55
