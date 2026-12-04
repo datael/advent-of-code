@@ -42,15 +42,6 @@ fn solve<S: Strategy>(input: &str) -> usize {
                     .all(|offset| grid.get_tile_at(top_left_corner + offset) == Some(&Cell::Tree))
             })
             .count();
-
-        // for x in 1..(grid.width - top_left.x()) {
-        //     if [Offset([x, 0]), Offset([0, -x]), Offset([x, -x])]
-        //         .iter()
-        //         .all(|offset| grid.get_tile_at(top_left + offset) == Some(&Cell::Tree))
-        //     {
-        //         num_squares_found += 1;
-        //     }
-        // }
     }
 
     num_squares_found
