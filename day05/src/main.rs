@@ -1,4 +1,3 @@
-use core::str;
 use std::{collections::HashSet, time::Instant};
 
 const INPUT: &str = include_str!("../input.txt");
@@ -65,27 +64,69 @@ impl From<&str> for Op {
 }
 
 impl Op {
-    fn apply(self, num: usize) -> usize {
+    const fn apply(self, num: usize) -> usize {
         match self {
-            Self::Concatenate(n) => (num * 10) + usize::from(n),
-            Self::Multiply(n) => num * usize::from(n),
-            Self::Divide(n) => num / usize::from(n),
-            Self::Remap { from, to } => format!("{num}")
-                .replace((b'0' + from) as char, &format!("{to}"))
-                .parse()
-                .unwrap(),
-            Self::ToOctal => format!("{num:o}").parse().unwrap(),
+            Self::Concatenate(n) => (num * 10) + n as usize,
+            Self::Multiply(n) => num * n as usize,
+            Self::Divide(n) => num / n as usize,
+            Self::Remap { from, to } => remap(num, from, to),
+            Self::ToOctal => to_octal_in_decimal_positions(num),
             Self::Backspace => Self::Divide(10).apply(num),
         }
     }
 }
 
+const fn remap(input: usize, from: u8, to: u8) -> usize {
+    if input == 0 && from == 0 {
+        return to as usize;
+    }
+
+    let mut column = 1;
+    let mut n = input;
+    while n >= 10 {
+        n /= 10;
+        column *= 10;
+    }
+
+    let mut res = 0;
+    while column >= 1 {
+        let digit = (input / column) % 10;
+        res += column
+            * if digit == from as usize {
+                to as usize
+            } else {
+                digit
+            };
+        column /= 10;
+    }
+
+    res
+}
+
+const fn to_octal_in_decimal_positions(input: usize) -> usize {
+    if input == 0 {
+        return 0;
+    }
+
+    let mut column = 1;
+    let mut n = input;
+
+    let mut res = 0;
+    while n > 0 {
+        res += column * (n % 8);
+        column *= 10;
+        n /= 8;
+    }
+
+    res
+}
+
 fn solve_part2(input: &str) -> usize {
     let ops = build_ops(input);
 
-    let mut found = HashSet::new();
+    let mut found = HashSet::with_capacity(10_000 * ops.len());
 
-    let mut to_try = Vec::new();
+    let mut to_try = Vec::with_capacity(10_000 * ops.len());
     for op in ops.iter() {
         to_try.push((0, op));
     }
