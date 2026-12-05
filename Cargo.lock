@@ -22,5 +22,9 @@ name = "advent-of-code-2026-day04"
 version = "0.1.0"
 
 [[package]]
+name = "advent-of-code-2026-day05"
+version = "0.1.0"
+
+[[package]]
 name = "advent-of-code-2026-lib"
 version = "0.1.0"
