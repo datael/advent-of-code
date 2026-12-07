@@ -285,7 +285,6 @@ mod tests {
             ),
         ] {
             assert_eq!(solve_part2(input), expected);
-            dbg!(input);
         }
     }
 }
