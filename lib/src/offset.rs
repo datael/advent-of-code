@@ -52,7 +52,12 @@ impl<T> Offset<T, 3> {
 }
 
 impl<T, const DIM: usize> Offset<T, DIM> {
-    pub fn from_comma_separated_str<'s>(value: &'s str) -> Result<Self, <T as FromStr>::Err>
+    /// # Panics
+    ///
+    /// Panics if input does not contain exactly the correct
+    /// number of entries to assign values to all dimensions.
+    /// That is, input must contain exactly `DIM` values separated by commas.
+    pub fn from_comma_separated_str(value: &str) -> Result<Self, <T as FromStr>::Err>
     where
         T: FromStr,
     {
@@ -62,10 +67,8 @@ impl<T, const DIM: usize> Offset<T, DIM> {
 
         let mut n = 0;
         for input in inputs {
-            match input {
-                Ok(t) => out[n] = MaybeUninit::new(t),
-                Err(err) => return Err(err),
-            }
+            let t = input?;
+            out[n] = MaybeUninit::new(t);
             n += 1;
         }
 
@@ -75,6 +78,7 @@ impl<T, const DIM: usize> Offset<T, DIM> {
         Ok(Offset::<T, DIM>(out.map(|d| unsafe { d.assume_init() })))
     }
 
+    #[must_use]
     pub fn abs(&self) -> Self
     where
         T: Copy + Signed,
@@ -224,7 +228,10 @@ impl<T, const DIM: usize> Offset<T, DIM> {
             euclidean_distance += as_usize * as_usize;
         }
 
-        (euclidean_distance as f64).sqrt()
+        #[allow(clippy::cast_precision_loss)]
+        {
+            (euclidean_distance as f64).sqrt()
+        }
     }
 
     /// ```
@@ -283,6 +290,8 @@ pub trait CastToUsize {
 macro_rules! impl_cast_to_usize_i {
     ($type:ty) => {
         impl CastToUsize for $type {
+            #[allow(clippy::cast_sign_loss)]
+            #[allow(clippy::cast_possible_truncation)]
             fn as_usize(&self) -> usize {
                 self.cast_unsigned() as usize
             }
@@ -293,6 +302,8 @@ macro_rules! impl_cast_to_usize_i {
 macro_rules! impl_cast_to_usize_f {
     ($type:ty) => {
         impl CastToUsize for $type {
+            #[allow(clippy::cast_sign_loss)]
+            #[allow(clippy::cast_possible_truncation)]
             fn as_usize(&self) -> usize {
                 self.abs() as usize
             }

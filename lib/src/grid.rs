@@ -22,8 +22,8 @@ impl<T> Grid<T> {
         T: Copy,
     {
         Grid {
-            width: width,
-            height: height,
+            width,
+            height,
             tiles: vec![default_value; width.cast_unsigned() * height.cast_unsigned()],
         }
     }
@@ -158,7 +158,7 @@ impl<T> Grid<T> {
     }
 
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// let grid = Grid::<char>::from("12\n34\n");
     /// assert_eq!(grid.iter_offsets().collect::<Vec<_>>(), vec![
@@ -180,7 +180,7 @@ impl<T> Grid<T> {
     }
 
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// let grid = Grid::<char>::from("123\n456\n789\n");
     /// assert_eq!(grid.iter_surrounding(Offset::<isize, 2>([1, 1])).collect::<Vec<_>>(), vec![
@@ -212,7 +212,7 @@ impl<T> Grid<T> {
     }
 
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// let grid = Grid::<char>::from("122\n333\n");
     /// assert_eq!(grid.count_matching(|&c| c == '1'), 1);
@@ -414,7 +414,7 @@ where
 
 impl<T> Grid<T> {
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// let mut grid = Grid::<char>::from("123\n456\n789\n");
     /// grid.transpose();
@@ -449,7 +449,7 @@ impl<T> Grid<T> {
     }
 
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// let mut grid = Grid::<char>::from("123\n456\n789\n");
     /// grid.flip_vertical();
@@ -484,7 +484,7 @@ impl<T> Grid<T> {
     }
 
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// let mut grid = Grid::<char>::from("123\n456\n789\n");
     /// grid.flip_horizontal();
@@ -514,7 +514,7 @@ impl<T> Grid<T> {
     }
 
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// let mut grid = Grid::<char>::from("123\n456\n789\n");
     /// grid.rotate_counter_clockwise();
@@ -532,7 +532,7 @@ impl<T> Grid<T> {
     }
 
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// let mut grid = Grid::<char>::from("123\n456\n789\n");
     /// grid.rotate_clockwise();
@@ -550,7 +550,7 @@ impl<T> Grid<T> {
     }
 
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// let from = Grid::<char>::from("45\n67\n");
     /// let target = &mut Grid::<char>::from("1111\n2222\n3333\n4444\n");
@@ -564,6 +564,10 @@ impl<T> Grid<T> {
     ///
     /// assert_eq!(result, "1111245236734444");
     /// ```
+    ///
+    /// # Panics
+    ///
+    /// Panics if self does not fit into target at the specified offset.
     pub fn blit_to_target(&self, target: &mut Grid<T>, offset_in_target: Offset2D)
     where
         T: Copy,
@@ -586,7 +590,7 @@ impl<T> Grid<T> {
     }
 
     /// ```
-    /// # use advent_of_code_2025_lib::{Grid, Offset};
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
     ///
     /// #[derive(Copy, Clone)]
     /// enum Number {
@@ -626,6 +630,10 @@ impl<T> Grid<T> {
     ///
     /// assert_eq!(result, "1111245236734444");
     /// ```
+    ///
+    /// # Panics
+    ///
+    /// Panics if self does not fit into target at the specified offset.
     pub fn blit_to_target_into<U>(&self, target: &mut Grid<U>, offset_in_target: Offset2D)
     where
         U: for<'a> From<&'a T>,
