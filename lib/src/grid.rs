@@ -226,6 +226,34 @@ impl<T> Grid<T> {
     {
         self.tiles.iter().filter(|&t| predicate(t)).count()
     }
+
+    /// ```
+    /// # use advent_of_code_2026_lib::{Grid, Offset};
+    ///
+    /// let grid = Grid::<char>::from("122\n333\n456\n");
+    /// assert_eq!(grid.find_first_offset_of(&'0'), None);
+    /// assert_eq!(grid.find_first_offset_of(&'1'), Some(Offset::<isize, 2>([0, 0])));
+    /// assert_eq!(grid.find_first_offset_of(&'2'), Some(Offset::<isize, 2>([1, 0])));
+    /// assert_eq!(grid.find_first_offset_of(&'3'), Some(Offset::<isize, 2>([0, 1])));
+    /// assert_eq!(grid.find_first_offset_of(&'4'), Some(Offset::<isize, 2>([0, 2])));
+    /// assert_eq!(grid.find_first_offset_of(&'5'), Some(Offset::<isize, 2>([1, 2])));
+    /// assert_eq!(grid.find_first_offset_of(&'6'), Some(Offset::<isize, 2>([2, 2])));
+    /// ```
+    #[must_use]
+    pub fn find_first_offset_of(&self, needle: &T) -> Option<Offset2D>
+    where
+        T: Eq,
+    {
+        self.tiles
+            .iter()
+            .position(|hay| hay == needle)
+            .map(|index| {
+                Offset::<isize, 2>([
+                    index.cast_signed() % self.width,
+                    index.cast_signed() / self.width,
+                ])
+            })
+    }
 }
 
 impl<'grid, T> IntoIterator for &'grid Grid<T> {
