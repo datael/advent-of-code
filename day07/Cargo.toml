@@ -1,0 +1,8 @@
+[package]
+name = "advent-of-code-2026-day07"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+advent-of-code-2026-lib = { path = "../lib" }
+z3 = { workspace = true }
